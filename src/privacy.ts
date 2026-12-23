@@ -140,11 +140,14 @@ push token, the alert ID, and the alert's urgency; Apple's own privacy
 terms govern that delivery.</p>
 
 <h2>The demo</h2>
-<p>The optional "Try the demo" mode connects the app read-only to a
-sample fleet at demo.cronstable.com. Like any web server, it sees
-standard request metadata (IP address, user agent) while serving you.
-The demo creates no account or identifier for you, and its operational
-logs are short-lived.</p>
+<p>The optional "Try the demo" mode connects the app to a sample fleet
+at demo.cronstable.com that all visitors share. Other visitors can see
+the actions that you take there, such as starting a job or approving a
+workflow step, but not who took them. With some actions, the app sends
+the name that you set in its settings, and the demo server discards it.
+Like any web server, the demo server sees standard request metadata (IP
+address, user agent) while serving you. The demo creates no account or
+identifier for you, and its operational logs are short-lived.</p>
 
 <h2>Device permissions</h2>
 <ul>
