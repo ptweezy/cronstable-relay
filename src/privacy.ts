@@ -8,7 +8,7 @@
  * Self-contained HTML: no scripts, no external assets, theme-aware.
  */
 
-const EFFECTIVE = "October 24, 2026";
+const EFFECTIVE = "December 23, 2026";
 
 export const PRIVACY_HTML = `<!doctype html>
 <html lang="en">
@@ -66,18 +66,30 @@ relay, which forwards it to Apple Push Notification service for
 delivery. The alert's content (job names, hostnames, log lines) exists
 only inside the sealed message, and only your device can open it. The
 relay forwards the message still sealed and keeps no copy.</p>
+<p>With the sealed message, your server sends the alert's urgency, its
+type (job alert or other event), an alert ID, and usually a source ID.
+The relay and Apple use the alert ID to merge duplicate alerts, and the
+relay uses the source ID to hold back an alert that keeps repeating.
+Each ID is a code that your server computes from the alert and a secret
+that it never sends to the relay, so neither the relay nor Apple can
+read the alert from it.</p>
 <p>The relay processes your device's Apple push token and keeps a small
 amount of per-device delivery state, keyed by the push token: rate-limit,
-de-duplication, and flap-suppression counters, the APNs environment, a
+de-duplication, and flap-suppression counters, the IDs of recent alerts
+with the times the relay handled them, the APNs environment, a
 count of the alerts forwarded to the device this calendar month, and
 when the relay last sent the device a summary notification in place of
 held-back alerts. The relay deletes this state automatically as it
 expires; the monthly count expires with the month. The app also sends
 your device's push token to the relay that each of your paired servers
 uses, to show the device's plan and this month's alert count. Service
-logs record only a truncated cryptographic hash of the token, which is
-useless for sending notifications, and Cloudflare keeps them for up to
-7 days. The relay's storage and its own log lines hold no IP address,
+logs identify your device only by a truncated cryptographic hash of the
+token, which is useless for sending notifications. For each alert, they
+record its urgency, its type, the first 8 characters of its alert ID,
+and what the relay did with it. When the app checks your plan or sends a
+purchase record, they record the plan, the product, and the result.
+Cloudflare keeps these logs for up to 7 days.
+The relay's storage and its own log lines hold no IP address,
 your server's or your device's. When your server posts an alert, the
 relay uses the
 server's address only as the key of a short-lived rate-limit counter.
@@ -123,8 +135,9 @@ the relay last saw that device and leaves the list at its next update,
 and the whole list expires 60 days after the relay last saw any device
 on it. A revocation note expires 16 days after the revoked purchase's
 expiry date.</p>
-<p>Apple receives the encrypted payload and your push token to deliver
-notifications; Apple's own privacy terms govern that delivery.</p>
+<p>To deliver notifications, Apple receives the encrypted payload, your
+push token, the alert ID, and the alert's urgency; Apple's own privacy
+terms govern that delivery.</p>
 
 <h2>The demo</h2>
 <p>The optional "Try the demo" mode connects the app read-only to a
@@ -149,9 +162,9 @@ logs are short-lived.</p>
 <p>Unpair a device from your server (in the app, or through the server's
 HTTP API), and alerts stop within a minute. A summary notification the
 relay already owes the device can still arrive within about an hour.
-Relay state is transient and expires on its own: counters within about
-30 hours of the last alert, the monthly count with the month, and the
-Pro records on the schedule above. Deleting the app invalidates the
+Relay state is transient and expires on its own: counters and IDs within
+about 30 hours of the last alert, the monthly count with the month, and
+the Pro records on the schedule above. Deleting the app invalidates the
 push token entirely. When an alert for that token later
 reaches the relay and Apple rejects the token for good, the relay
 deletes everything it keeps per push token at once; while a Pro record
@@ -161,7 +174,7 @@ above either way.</p>
 <p>Unpairing and deleting the app happen on your server and your device,
 so the relay hears of neither directly. Unless an alert brings Apple's
 rejection of the token first, what the relay holds outlives the token
-until it lapses on its own: the counters within about 30 hours of the
+until it lapses on its own: counters and IDs within about 30 hours of the
 last alert, the monthly count at the end of the month, the device's Pro
 record within 60 days, the token's hash at the purchase list's next
 update after 60 days, and any revocation note 16 days after the revoked
